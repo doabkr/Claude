@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leonida kart avı</title>
+<meta name="claude:search" content="GTA VI koleksiyon kartları için Türkçe görev takip uygulaması. Her kartın bölgesi, mahallesi, ayrıntılı konum açıklaması ve kartın tam olarak nerede durduğunu gösteren çizimi var; bulunan kartlar işaretlenir, set ilerlemesi ve kupa hedefleri izlenir. Gün batımı renklerinde, kart koleksiyonu albümü ya da oyun rehberi gibi görünür. Rastgele görev seçme düğmesi vardır.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff7f2,#1b0c22);--card:light-dark(#ffffff,#2a1533);--ink:light-dark(#1d0f24,#fbeef4);--mute:light-dark(#6d5a72,#c6afcd);
+--line:light-dark(#f1dcd6,#3e2449);--pink:#ff3f7f;--sun:#ffad42;--sea:#0fb3a6;--deep:light-dark(#2a0f33,#12061a);
+--s1:light-dark(#e9dcd8,#4a3054);--s2:light-dark(#cbb7b5,#33203c);--s3:light-dark(#fdf6f3,#5b3f66);--sky:light-dark(#ffe1cc,#3a1d48)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;line-height:1.05;margin:0}
+a{color:inherit}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+
+/* hero */
+.hero{position:relative;color:#fff;background:linear-gradient(180deg,#ffb347 0%,#ff5f7e 58%,#e83a72 100%);overflow:hidden}
+.hero svg.scene{position:absolute;inset:auto 0 0 0;width:100%;height:100%;pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;padding-block:28px 34px;align-items:end}
+.brand h1{font-size:clamp(40px,6vw,64px);color:#fff;text-shadow:0 3px 0 rgba(80,10,40,.35)}
+.brand p{margin:8px 0 18px;max-width:34ch;font-weight:500;color:#fff6f8}
+.stats{display:flex;flex-wrap:wrap;gap:10px}
+.stat{background:rgba(40,6,30,.32);border-radius:14px;padding:10px 14px}
+.stat b{display:block;font:28px/1 Anton,Impact,sans-serif}
+.stat span{font-size:13px}
+.bar{height:10px;background:rgba(255,255,255,.3);border-radius:9px;overflow:hidden;margin-top:14px;max-width:420px}
+.bar i{display:block;height:100%;background:#fff;border-radius:9px;transition:width .4s}
+
+.mission{background:var(--card);color:var(--ink);border-radius:20px;padding:18px;box-shadow:0 18px 40px rgba(90,10,50,.35);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center}
+.mission .art{border-radius:14px;overflow:hidden;background:var(--sky);aspect-ratio:16/11}
+.mission .art svg{display:block;width:100%;height:100%}
+.mission small{color:var(--pink);font-weight:700;font-size:13px}
+.mission h2{font-size:clamp(26px,3vw,34px);margin:4px 0 6px}
+.mission .where{font-weight:600;font-size:14px;color:var(--mute)}
+.mission p{margin:8px 0 12px;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:0;font-weight:700;background:var(--pink);color:#fff}
+.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn.done{background:var(--sea)}
+
+/* filters */
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tools .wrap{display:flex;flex-wrap:wrap;gap:10px;padding-block:12px;align-items:center}
+.chips{display:flex;gap:6px;overflow-x:auto;flex:1 1 420px;padding-bottom:2px}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:2px solid var(--line);background:var(--card);font-weight:600;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+select,input[type=search]{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
+input[type=search]{flex:1 1 180px}
+label.tog{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;min-height:44px}
+label.tog input{width:20px;height:20px;accent-color:var(--pink)}
+
+/* grid */
+main .wrap{padding-block:22px 10px}
+.count{color:var(--mute);font-size:14px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.tile{position:relative;text-align:left;border:0;padding:0;border-radius:16px;background:var(--card);box-shadow:0 1px 0 var(--line),0 6px 18px rgba(90,20,60,.08);overflow:hidden;display:flex;flex-direction:column}
+.tile .top{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#fff;font-weight:700;font-size:13px}
+.tile .pic{background:var(--sky);aspect-ratio:16/9}
+.tile .pic svg{display:block;width:100%;height:100%}
+.tile .body{padding:10px 12px 12px}
+.tile h3{font-size:21px;margin-bottom:4px}
+.tile .meta{font-size:13px;color:var(--mute)}
+.var{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:9px;margin-right:4px;color:#1d0f24}
+.tile.got{opacity:.62}
+.tile.got .top::after{content:"Bulundu ✓"}
+.flags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.flag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:9px;background:var(--bg);border:1px solid var(--line)}
+.empty{padding:40px 0;text-align:center;color:var(--mute)}
+
+/* sets */
+section.band{padding-block:clamp(28px,4vw,56px)}
+.band h2{font-size:clamp(30px,4vw,44px);margin-bottom:6px}
+.band .lead{color:var(--mute);margin:0 0 20px;max-width:70ch}
+.sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px 24px}
+.set{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.set b{font-weight:600}
+.set span{color:var(--mute);font-size:14px}
+.set .sb{grid-column:1/-1;height:8px;border-radius:6px;background:var(--line);overflow:hidden}
+.set .sb i{display:block;height:100%}
+.set.off{opacity:.6}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:26px}
+.goal{background:var(--deep);color:#fff;border-radius:18px;padding:18px}
+.goal h3{font-size:24px}
+.goal p{margin:6px 0 10px;font-size:14px;color:#f3dbe8}
+.goal .bar{background:rgba(255,255,255,.18)}
+.goal .bar i{background:var(--sun)}
+.goal.ok .bar i{background:var(--sea)}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 28px;padding:0;margin:0;list-style:none}
+.tips li{padding-left:18px;position:relative}
+.tips li::before{content:"";position:absolute;left:0;top:.6em;width:8px;height:8px;border-radius:50%;background:var(--pink)}
+footer{background:var(--deep);color:#f3dbe8;font-size:14px}
+footer .wrap{padding-block:28px}
+footer a{color:#fff}
+
+/* dialog */
+dialog{border:0;padding:0;border-radius:22px;background:var(--card);color:var(--ink);width:min(720px,calc(100% - 24px));max-height:calc(100% - 24px)}
+dialog::backdrop{background:rgba(20,4,20,.6)}
+.dl .art{background:var(--sky)}
+.dl .art svg{display:block;width:100%;height:min(46vh,400px)}
+.dl .in{padding:18px 20px 22px}
+.dl h2{font-size:clamp(30px,5vw,40px);margin:6px 0}
+.dl .crumb{font-weight:600;color:var(--mute);font-size:14px}
+.dl p.loc{font-size:17px;margin:12px 0}
+.dl .x{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:22px}
+
+@keyframes pulse{0%{r:9;opacity:.9}100%{r:22;opacity:0}}
+.ring{animation:pulse 1.6s ease-out infinite}
+@media (prefers-reduced-motion:reduce){.ring{animation:none}.bar i{transition:none}}
+@media (max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.mission{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="hero">
+<svg class="scene" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+ <circle cx="900" cy="250" r="120" fill="#ffd36b" opacity=".85"/>
+ <path d="M0 300 Q300 285 600 300 T1200 296 V400 H0Z" fill="#ff8a8f" opacity=".55"/>
+ <path d="M0 330 Q300 316 600 330 T1200 326 V400 H0Z" fill="#c92d6a" opacity=".75"/>
+ <g fill="#5a0f3a" opacity=".55">
+  <rect x="640" y="210" width="26" height="110"/><rect x="672" y="180" width="34" height="140"/><rect x="712" y="230" width="22" height="90"/>
+  <rect x="1040" y="200" width="30" height="120"/><rect x="1076" y="170" width="20" height="150"/><rect x="1100" y="225" width="36" height="95"/>
+ </g>
+ <g fill="#3d0a2b">
+  <path d="M560 400 C566 320 574 250 590 190 L598 192 C584 252 578 322 576 400Z"/>
+  <path d="M594 190 c-40 -10 -70 4 -92 26 c28 -12 56 -14 90 -20z M594 190 c-20 -34 -50 -44 -84 -40 c32 6 56 20 80 44z M594 190 c18 -36 50 -48 86 -44 c-34 8 -58 22 -82 46z M594 190 c42 -6 72 10 92 34 c-30 -14 -58 -18 -92 -30z M594 190 c4 -30 -6 -54 -26 -72 c10 22 16 44 22 72z"/>
+  <path d="M1150 400 C1148 330 1140 270 1124 222 L1132 220 C1148 268 1158 330 1164 400Z"/>
+  <path d="M1128 221 c-40 -6 -66 10 -84 34 c26 -14 52 -18 84 -30z M1128 221 c-16 -34 -44 -46 -78 -44 c30 8 52 22 74 46z M1128 221 c22 -32 54 -42 88 -36 c-34 6 -60 18 -86 40z M1128 221 c38 0 64 18 80 42 c-28 -16 -52 -22 -80 -38z"/>
+ </g>
+</svg>
+<div class="wrap">
+ <div class="brand">
+  <h1>Leonida kart avı</h1>
+  <p>GTA VI koleksiyon kartları için görev rehberi: her kartın tam yeri, ne yapman gerektiği ve nerede durduğunun çizimi.</p>
+  <div class="stats">
+   <div class="stat"><b id="sFound">0</b><span>bulunan kart</span></div>
+   <div class="stat"><b id="sLeft">126</b><span>sırada bekleyen</span></div>
+   <div class="stat"><b id="sSets">0</b><span>tamamlanan set</span></div>
+  </div>
+  <div class="bar" aria-hidden="true"><i id="sBar" style="width:0"></i></div>
+ </div>
+ <div class="mission" id="mission" aria-live="polite"></div>
+</div>
+</header>
+
+<nav class="tools" aria-label="Filtreler">
+ <div class="wrap">
+  <div class="chips" id="chips" role="group" aria-label="Set"></div>
+  <select id="region" aria-label="Bölge"></select>
+  <input type="search" id="q" placeholder="Kart, mahalle ya da yer ara" aria-label="Ara">
+  <label class="tog"><input type="checkbox" id="hide"> Bulunanları gizle</label>
+ </div>
+</nav>
+
+<main>
+ <div class="wrap">
+  <p class="count" id="count"></p>
+  <div class="grid" id="grid"></div>
+ </div>
+</main>
+
+<section class="band" id="setler">
+ <div class="wrap">
+  <h2>Setler ve kupa hedefleri</h2>
+  <p class="lead">Oyunda 18 sette toplam 480 kart var. Bu uygulamada şimdilik 5 setin (126 kart) her kartı için konum açıklaması bulunuyor; diğer 13 set aşağıda sayısıyla listelendi.</p>
+  <div class="sets" id="sets"></div>
+  <div class="goals" id="goals"></div>
+ </div>
+</section>
+
+<section class="band" id="ipuclari" style="padding-top:0">
+ <div class="wrap">
+  <h2>Avcı ipuçları</h2>
+  <p class="lead">Kartlar satın alınamaz; dünyada elle bulunur.</p>
+  <ul class="tips">
+   <li>Kartlar genellikle masa, raf, duvar, buzdolabı, mantar pano ve alet kutularının üstünde durur. Dışarıda duvardaki sarı telefon kutularına ve alet kutularına bak.</li>
+   <li>Bazı kartlar alarmlı evlerde ya da kasalarda. İçeri girmek suç bildirimi ya da alarm tetikler; polisi üstüne çekmeden çık.</li>
+   <li>Bazı kartlar görev ister: "Gone Fishing" (1. Bölüm) ve "Doggie Bag" (5. Bölüm). Bazı Key Lento kartları ise ancak 2. Bölüm'de çıkar.</li>
+   <li>Kart, eline alındığı anda sete sayılır. Satmak koleksiyon listesinden silmez; ikinci kopyalar sete katkı vermez ama satılabilir.</li>
+   <li>Rehinci fiyatları: standart kart ~20 $, renkli (Teal, Pink, Bronze) ~100–800 $, Silver ve Gold ~400–2.700 $, kasadaki nadir kartlar birkaç bin dolar.</li>
+   <li>Hileler açıkken kayıt ve kupalar kapanır. Bubblegum filtresini hikâyeyi bitirdikten sonra dene.</li>
+  </ul>
+ </div>
+</section>
+
+<footer>
+ <div class="wrap">
+  Resmî olmayan, hayran yapımı bir rehber. Konum bilgileri oyuncu topluluğunun haritalarından derlendi; bazı kartların ikinci bir doğma noktası olabilir. Kaynaklar:
+  <a href="https://game-checklists.com/gta6/card-sets-checklist/">game-checklists.com</a>,
+  <a href="https://gta6-maps.net/categories/collectible-cards">gta6-maps.net</a> (etkileşimli harita),
+  <a href="https://www.gtasixmap.com/guides/collectible-cards">gtasixmap.com</a>,
+  <a href="https://conquestcapped.com/guides/gta-6/collectibles/">conquestcapped.com</a>.
+  <span id="sync"></span>
+ </div>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dTitle"><div class="dl" id="dBody"></div></dialog>
+
+<script src="data.js"></script>
+<script>
+{
+const SETS=[
+ {c:"FLA",n:"Vice City Flamingos",k:"Beyzbol",t:24,col:"#ff4f9a"},
+ {c:"NAR",n:"Vice City Narcos",k:"Basketbol",t:24,col:"#ff8a1f"},
+ {c:"MAN",n:"Vice City Manatees",k:"Amerikan futbolu",t:24,col:"#12a58c"},
+ {c:"CLB",n:"Vice City Club de Fútbol",k:"Futbol",t:30,col:"#2f6ee0"},
+ {c:"SWG",n:"Liberty City Swingers",k:"Beyzbol",t:24,col:"#d7263d"},
+ {n:"Los Santos Corkers",k:"Beyzbol",t:24},{n:"Liberty City Penetrators",k:"Basketbol",t:24},{n:"Los Santos Panic",k:"Basketbol",t:24},
+ {n:"Liberty City Wrath",k:"Amerikan futbolu",t:24},{n:"Los Santos Pounders",k:"Amerikan futbolu",t:24},
+ {n:"B.A.M. Backyard Wrestling",k:"Eğlence",t:12},{n:"America's Next Top Hooker",k:"Eğlence",t:24},
+ {n:"Delights",k:"Dansçılar",t:18},{n:"Jack of Hearts",k:"Dansçılar",t:36},{n:"NINE1NINE",k:"Dansçılar",t:36},
+ {n:"The Legends of Ratface",k:"Çizgi roman",t:36},{n:"Right Wing: America's Hero",k:"Çizgi roman",t:36},{n:"Ed Comics Universe",k:"Çizgi roman",t:36}];
+const SC=Object.fromEntries(SETS.filter(s=>s.c).map(s=>[s.c,s]));
+const REG={VC:"Vice City",LK:"Leonida Keys",PG:"Port Gellhorn",AM:"Ambrosia",MK:"Mount Kalaga Milli Parkı",LC:"Leonard County",GR:"Grassrivers"};
+const VAR={"Light Blue":"#9fd8ff","Pink":"#ffb3d1","Silver":"#d9dde3","Gold":"#ffd25e","Bronze":"#e0a070","Teal":"#7fe0d6","Orange":"#ffbf80","Green":"#9be59b","Dusty Pink":"#e8b4bc","Deep Red":"#ff8f8f","Navy Blue":"#a9b8ff"};
+const VTR={"Light Blue":"Açık mavi","Pink":"Pembe","Silver":"Gümüş","Gold":"Altın","Bronze":"Bronz","Teal":"Turkuaz","Orange":"Turuncu","Green":"Yeşil","Dusty Pink":"Gül kurusu","Deep Red":"Koyu kırmızı","Navy Blue":"Lacivert"};
+const TYPE={fr:"Buzdolabı",sh:"Raf / kitaplık",rf:"Çatı",tw:"Kule tepesi",lg:"Cankurtaran kulübesi",bn:"Bank / oturak",sf:"Kasa",gr:"Garaj / tezgâh",cb:"Mantar pano",gd:"Yerde",rl:"Korkuluk / balkon",tb:"Masa / sehpa",mw:"Mikrodalga",mg:"Dergi arası",lk:"Dolap"};
+const FL={k:"Kilitli / alarm",m:"Görev gerekli",c:"Tırmanma"};
+
+const cards=(window.CARDS||[]).map(a=>({id:a[0],set:a[1],name:a[2],v:a[3],r:a[4],area:a[5],loc:a[6],t:a[7],f:a[8]}));
+const byId=Object.fromEntries(cards.map(c=>[c.id,c]));
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+
+let store={};
+try{store=localStorage}catch(e){}
+const lsGet=(k,d)=>{try{const v=store.getItem?.(k);return v?JSON.parse(v):d}catch(e){return d}};
+const lsSet=(k,v)=>{try{store.setItem?.(k,JSON.stringify(v))}catch(e){}};
+
+let found=new Set(lsGet("lka-found",[]).filter(id=>byId[id]));
+let ui=Object.assign({set:"ALL",region:"ALL",q:"",hide:false},lsGet("lka-ui",{}));
+let mission=lsGet("lka-mission",null);
+let dbRef=null,uid=null;
+
+/* nokta çizimleri: kartın durduğu yer */
+const CARD=(x,y,col,rot=0)=>`<g transform="translate(${x} ${y}) rotate(${rot})"><circle class="ring" r="9" fill="none" stroke="#ff3f7f" stroke-width="2.5"/><rect x="-6" y="-8" width="12" height="16" rx="1.5" fill="#fff" stroke="#1d0f24" stroke-width="1"/><rect x="-4.5" y="-6.5" width="9" height="9" fill="${col}"/></g>`;
+const FLOOR=`<rect y="88" width="160" height="22" fill="var(--s2)"/>`;
+const ART={
+ fr:c=>`${FLOOR}<rect x="56" y="12" width="48" height="80" rx="5" fill="var(--s3)" stroke="var(--s2)" stroke-width="2"/><line x1="56" y1="40" x2="104" y2="40" stroke="var(--s2)" stroke-width="2"/><rect x="96" y="20" width="3" height="14" fill="var(--s2)"/><rect x="96" y="48" width="3" height="22" fill="var(--s2)"/><rect x="62" y="48" width="10" height="8" fill="#ffd25e"/>${CARD(80,62,c,-6)}`,
+ sh:c=>`${FLOOR}<rect x="40" y="10" width="80" height="80" fill="#8a5a3c"/><rect x="44" y="14" width="72" height="72" fill="#5e3b26"/>${[30,52,74].map(y=>`<rect x="44" y="${y}" width="72" height="4" fill="#8a5a3c"/>`).join("")}${[[48,18,"#2f6ee0"],[56,20,"#ff8a1f"],[63,17,"#12a58c"],[50,40,"#d7263d"],[58,42,"#ffd25e"],[92,60,"#9fd8ff"],[100,62,"#ff4f9a"]].map(([x,y,f])=>`<rect x="${x}" y="${y}" width="6" height="${30-(y%10)}" fill="${f}"/>`).join("")}${CARD(96,44,c)}`,
+ rf:c=>`<rect width="160" height="70" fill="var(--sky)"/><circle cx="130" cy="22" r="10" fill="#ffd25e"/><rect y="70" width="160" height="40" fill="var(--s1)"/><rect y="66" width="160" height="6" fill="var(--s2)"/><rect x="18" y="44" width="30" height="26" fill="var(--s3)" stroke="var(--s2)"/><rect x="26" y="52" width="12" height="18" fill="var(--s2)"/><rect x="106" y="54" width="34" height="16" rx="2" fill="var(--s3)" stroke="var(--s2)"/><circle cx="123" cy="62" r="5" fill="none" stroke="var(--s2)"/>${CARD(76,86,c,10)}`,
+ tw:c=>`<rect width="160" height="110" fill="var(--sky)"/><path d="M70 110 L78 34 M90 110 L82 34 M72 92 L88 80 M74 74 L86 62 M88 92 L72 80 M86 74 L74 62" stroke="var(--s2)" stroke-width="2.5" fill="none"/><ellipse cx="80" cy="30" rx="26" ry="8" fill="var(--s2)"/><rect x="54" y="14" width="52" height="16" fill="var(--s3)" stroke="var(--s2)"/><path d="M54 14 Q80 0 106 14Z" fill="var(--s2)"/>${CARD(92,22,c)}`,
+ lg:c=>`<rect width="160" height="70" fill="var(--sky)"/><rect y="62" width="160" height="16" fill="#3fb8d4"/><rect y="76" width="160" height="34" fill="#f5d59a"/><path d="M56 100 L62 52 M104 100 L98 52" stroke="#c98a4a" stroke-width="4"/><rect x="52" y="30" width="56" height="24" fill="#2bc0ae"/><path d="M48 32 L80 14 L112 32Z" fill="#ff5f7e"/><rect x="62" y="36" width="36" height="12" fill="#1d5f66"/><rect x="50" y="52" width="60" height="4" fill="#c98a4a"/>${CARD(70,48,c,-8)}`,
+ bn:c=>`${FLOOR}<rect x="28" y="40" width="104" height="8" rx="2" fill="#2f8a5a"/><rect x="28" y="52" width="104" height="8" rx="2" fill="#2f8a5a"/><rect x="24" y="64" width="112" height="8" rx="2" fill="#37a06a"/><path d="M36 72 V90 M124 72 V90" stroke="var(--s2)" stroke-width="5"/>${CARD(100,62,c,12)}`,
+ sf:c=>`${FLOOR}<rect x="44" y="22" width="72" height="66" rx="4" fill="#5a6270"/><rect x="50" y="28" width="60" height="54" fill="#2c3139"/><path d="M50 28 L28 34 L28 88 L50 82Z" fill="#7a8494"/><circle cx="36" cy="58" r="5" fill="#2c3139"/><rect x="54" y="54" width="52" height="3" fill="#5a6270"/><rect x="62" y="40" width="22" height="12" fill="#3f9a4a"/>${CARD(92,68,c)}`,
+ gr:c=>`<rect width="160" height="110" fill="var(--s1)"/><rect x="10" y="10" width="140" height="44" fill="var(--s3)" stroke="var(--s2)"/>${[22,32,42].map(y=>`<line x1="10" y1="${y}" x2="150" y2="${y}" stroke="var(--s2)"/>`).join("")}<rect x="22" y="62" width="116" height="8" fill="#8a5a3c"/><path d="M28 70 V100 M132 70 V100" stroke="#5e3b26" stroke-width="5"/><rect x="34" y="50" width="22" height="12" fill="#d7263d"/><path d="M110 50 l8 12 M120 48 v14" stroke="#5a6270" stroke-width="3"/>${CARD(82,58,c,-10)}`,
+ cb:c=>`<rect width="160" height="110" fill="var(--s1)"/><rect x="26" y="14" width="108" height="78" fill="#a8743f" stroke="#7a5230" stroke-width="5"/>${[[36,24,"#fff3a8",-5],[60,30,"#ffffff",4],[38,58,"#bfe8ff",3],[104,58,"#ffd6e6",-4]].map(([x,y,f,r])=>`<rect x="${x}" y="${y}" width="20" height="18" fill="${f}" transform="rotate(${r} ${x+10} ${y+9})"/>`).join("")}${CARD(104,34,c,6)}`,
+ gd:c=>`<rect width="160" height="64" fill="var(--sky)"/><rect y="64" width="160" height="46" fill="var(--s1)"/><path d="M58 40 L60 90 M100 40 L98 90 M58 62 H100 M62 40 H96" stroke="var(--s2)" stroke-width="4" fill="none"/><rect x="56" y="58" width="48" height="6" fill="var(--s3)" stroke="var(--s2)"/><ellipse cx="80" cy="92" rx="34" ry="4" fill="var(--s2)" opacity=".6"/>${CARD(80,84,c,70)}`,
+ rl:c=>`<rect width="160" height="70" fill="var(--sky)"/><rect y="70" width="160" height="40" fill="var(--s1)"/><rect x="12" y="52" width="136" height="6" fill="var(--s3)" stroke="var(--s2)"/>${Array.from({length:12},(_,i)=>`<rect x="${18+i*11}" y="58" width="3" height="34" fill="var(--s2)"/>`).join("")}<rect x="12" y="90" width="136" height="4" fill="var(--s2)"/>${CARD(98,50,c,-4)}`,
+ tb:c=>`${FLOOR}<rect x="44" y="20" width="72" height="42" rx="3" fill="#1d1f26"/><rect x="48" y="24" width="64" height="34" fill="#2f6ee0" opacity=".55"/><rect x="30" y="64" width="100" height="8" fill="#8a5a3c"/><rect x="34" y="72" width="92" height="18" fill="#6e4730"/><line x1="80" y1="72" x2="80" y2="90" stroke="#4a2f20"/>${CARD(118,62,c,8)}`,
+ mw:c=>`<rect width="160" height="110" fill="var(--s1)"/><rect y="74" width="160" height="8" fill="#8a5a3c"/><rect y="82" width="160" height="28" fill="var(--s2)"/><rect x="40" y="40" width="80" height="34" rx="3" fill="var(--s3)" stroke="var(--s2)" stroke-width="2"/><rect x="46" y="46" width="50" height="22" fill="#2c3139"/><circle cx="108" cy="52" r="3" fill="var(--s2)"/><circle cx="108" cy="62" r="3" fill="var(--s2)"/>${CARD(70,36,c,80)}`,
+ mg:c=>`${FLOOR}<rect x="94" y="40" width="34" height="50" rx="4" fill="var(--s3)" stroke="var(--s2)" stroke-width="2"/><ellipse cx="111" cy="40" rx="20" ry="7" fill="var(--s3)" stroke="var(--s2)" stroke-width="2"/><g transform="rotate(-8 56 70)"><rect x="34" y="52" width="44" height="34" fill="#ff8a8f"/><rect x="38" y="56" width="36" height="8" fill="#fff"/><rect x="38" y="68" width="22" height="3" fill="#fff"/></g>${CARD(70,54,c,24)}`,
+ lk:c=>`${FLOOR}${[30,62,94].map(x=>`<rect x="${x}" y="18" width="30" height="72" fill="#3f8f6a" stroke="#2c6b4e" stroke-width="2"/><rect x="${x+6}" y="26" width="18" height="2" fill="#2c6b4e"/><rect x="${x+6}" y="31" width="18" height="2" fill="#2c6b4e"/><rect x="${x+22}" y="52" width="3" height="10" fill="#cfd6d0"/>`).join("")}${CARD(78,14,c,85)}`
+};
+const art=(c)=>`<svg viewBox="0 0 160 110" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(TYPE[c.t]||"")}"><rect width="160" height="110" fill="var(--s1)"/>${(ART[c.t]||ART.gd)(SC[c.set].col)}</svg>`;
+
+const vchip=v=>v?`<span class="var" style="background:${VAR[v]||"#eee"}">${esc(VTR[v]||v)}</span>`:`<span class="var" style="background:#f3e9ee">Standart</span>`;
+const flags=c=>[...(c.f||"")].map(k=>`<span class="flag">${FL[k]}</span>`).join("")+`<span class="flag">${TYPE[c.t]}</span>`;
+
+const $=id=>document.getElementById(id);
+
+function filtered(){
+ const q=ui.q.trim().toLocaleLowerCase("tr");
+ return cards.filter(c=>(ui.set==="ALL"||c.set===ui.set)&&(ui.region==="ALL"||c.r===ui.region)&&(!ui.hide||!found.has(c.id))&&(!q||(c.name+" "+c.area+" "+c.loc+" "+REG[c.r]).toLocaleLowerCase("tr").includes(q)));
+}
+
+function renderChips(){
+ $("chips").innerHTML=`<button class="chip" data-s="ALL" aria-pressed="${ui.set==="ALL"}">Tümü</button>`+SETS.filter(s=>s.c).map(s=>`<button class="chip" data-s="${s.c}" aria-pressed="${ui.set===s.c}"><i style="background:${s.col}"></i>${esc(s.n.replace("Vice City ","").replace("Liberty City ",""))}</button>`).join("");
+ $("region").innerHTML=`<option value="ALL">Tüm bölgeler</option>`+Object.entries(REG).map(([k,v])=>`<option value="${k}"${ui.region===k?" selected":""}>${v} (${cards.filter(c=>c.r===k).length})</option>`).join("");
+ $("q").value=ui.q;$("hide").checked=ui.hide;
+}
+
+function renderGrid(){
+ const list=filtered();
+ $("count").textContent=`${list.length} kart gösteriliyor`;
+ $("grid").innerHTML=list.length?list.map(c=>{const s=SC[c.set];return `<button class="tile${found.has(c.id)?" got":""}" data-id="${c.id}"><div class="top" style="background:${s.col}"><span>${esc(s.n)}</span></div><div class="pic">${art(c)}</div><div class="body"><h3>${esc(c.name)}</h3>${vchip(c.v)}<div class="meta">${esc(REG[c.r])} · ${esc(c.area)}</div><div class="flags">${[...(c.f||"")].map(k=>`<span class="flag">${FL[k]}</span>`).join("")}</div></div></button>`}).join(""):`<div class="empty">Bu filtrede kart kalmadı. Filtreleri değiştir ya da "Bulunanları gizle"yi kapat.</div>`;
+}
+
+function setDone(code){return cards.filter(c=>c.set===code).every(c=>found.has(c.id))}
+function renderStats(){
+ const n=found.size,done=SETS.filter(s=>s.c&&setDone(s.c)).length;
+ $("sFound").textContent=n;$("sLeft").textContent=cards.length-n;$("sSets").textContent=done;
+ $("sBar").style.width=(n/cards.length*100)+"%";
+ $("sets").innerHTML=SETS.map(s=>{const got=s.c?cards.filter(c=>c.set===s.c&&found.has(c.id)).length:0;return `<div class="set${s.c?"":" off"}"><b>${esc(s.n)}</b><span>${s.c?`${got}/${s.t}`:`${s.t} kart · konum eklenmedi`}</span><span>${s.k}</span><div class="sb"><i style="width:${got/s.t*100}%;background:${s.col||"var(--mute)"}"></i></div></div>`}).join("");
+ const fla=cards.filter(c=>c.set==="FLA"&&found.has(c.id)).length;
+ const goals=[
+  {h:"Don't Touch My Deck",p:"Herhangi 3 seti tamamla. Kupa.",v:done,t:3},
+  {h:"A Long Road",p:"18 setin 15'ini tamamla. Kupa ve %100 için gerekli.",v:done,t:15},
+  {h:"Bubblegum hilesi",p:"Vice City Flamingos setinin 24 kartını topla. Ekran filtresi hilesi açılır.",v:fla,t:24}];
+ $("goals").innerHTML=goals.map(g=>`<div class="goal${g.v>=g.t?" ok":""}"><h3>${g.h}</h3><p>${g.p}</p><b>${Math.min(g.v,g.t)} / ${g.t}</b><div class="bar"><i style="width:${Math.min(1,g.v/g.t)*100}%"></i></div></div>`).join("");
+}
+
+function pickMission(){
+ const pool=filtered().filter(c=>!found.has(c.id));
+ const all=pool.length?pool:cards.filter(c=>!found.has(c.id));
+ mission=all.length?all[Math.floor(Math.random()*all.length)].id:null;
+ lsSet("lka-mission",mission);renderMission();
+}
+function renderMission(){
+ if(!mission||!byId[mission]||found.has(mission)){const left=cards.filter(c=>!found.has(c.id));if(left.length&&(!mission||!byId[mission])){mission=left[0].id;lsSet("lka-mission",mission)}}
+ const c=byId[mission];
+ if(!c){$("mission").innerHTML=`<div><small>Tebrikler</small><h2>Bütün kartlar bulundu!</h2><p>126 kartın hepsi işaretlendi.</p></div>`;return}
+ const g=found.has(c.id);
+ $("mission").innerHTML=`<div class="art">${art(c)}</div><div><small>${g?"Görev tamamlandı":"Sıradaki görev"}</small><h2>${esc(c.name)}</h2>${vchip(c.v)}<div class="where">${esc(REG[c.r])} · ${esc(c.area)}</div><p>${esc(c.loc)}</p><div class="row"><button class="btn${g?" done":""}" data-tg="${c.id}">${g?"Bulundu ✓":"Buldum!"}</button><button class="btn alt" id="next">Başka görev</button></div></div>`;
+}
+
+function openCard(id){
+ const c=byId[id];if(!c)return;const s=SC[c.set];const g=found.has(id);
+ $("dBody").innerHTML=`<div class="art" style="position:relative">${art(c)}<button class="x" id="dx" aria-label="Kapat">×</button></div><div class="in"><div class="crumb" style="color:${s.col}">${esc(s.n)} · ${s.k}</div><h2 id="dTitle">${esc(c.name)}</h2>${vchip(c.v)}<div class="crumb" style="margin-top:8px">${esc(REG[c.r])} › ${esc(c.area)}</div><p class="loc">${esc(c.loc)}</p><div class="flags">${flags(c)}</div><div class="row" style="margin-top:16px"><button class="btn${g?" done":""}" data-tg="${id}">${g?"Bulundu ✓ (geri al)":"Buldum!"}</button><button class="btn alt" data-mi="${id}">Görev yap</button><a class="btn alt" style="display:inline-flex;align-items:center;text-decoration:none" href="https://gta6-maps.net/categories/collectible-cards">Haritada aç</a></div></div>`;
+ const d=$("dlg");if(!d.open){try{d.showModal()}catch(e){d.setAttribute("open","")}}
+}
+
+function save(){lsSet("lka-found",[...found]);lsSet("lka-ui",ui)}
+function renderAll(){renderGrid();renderStats();renderMission()}
+
+function toggle(id){
+ const on=!found.has(id);on?found.add(id):found.delete(id);save();
+ if(dbRef&&uid){const p=`data/users/${uid}/${id}`;(on?dbRef.doc(p).set({f:1,at:Date.now()}):dbRef.doc(p).delete()).catch(()=>{$("sync").textContent=" Kayıt eşitlenemedi; bu cihazda saklandı."})}
+ renderAll();
+ if($("dlg").open)openCard(id);
+}
+
+document.addEventListener("click",e=>{
+ const t=e.target.closest("[data-tg],[data-id],[data-s],[data-mi],#next,#dx");if(!t)return;
+ if(t.dataset.tg)toggle(t.dataset.tg);
+ else if(t.dataset.mi){mission=t.dataset.mi;lsSet("lka-mission",mission);renderMission();$("dlg").close();window.scrollTo({top:0,behavior:"smooth"})}
+ else if(t.dataset.id)openCard(t.dataset.id);
+ else if(t.dataset.s){ui.set=t.dataset.s;save();renderChips();renderGrid()}
+ else if(t.id==="next")pickMission();
+ else if(t.id==="dx")$("dlg").close();
+});
+$("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))$("dlg").close()});
+$("region").addEventListener("change",e=>{ui.region=e.target.value;save();renderGrid()});
+$("q").addEventListener("input",e=>{ui.q=e.target.value;save();renderGrid()});
+$("hide").addEventListener("change",e=>{ui.hide=e.target.checked;save();renderGrid()});
+
+renderChips();renderAll();
+
+/* hesaba kayıt: başka cihazdan açınca da ilerleme dursun */
+(async()=>{
+ try{
+  if(!window.claude?.use)return;
+  const db=await window.claude.use("db"),user=await window.claude.use("user");
+  if(!db||!user)return;
+  uid=await user.id();if(!uid)return;dbRef=db;
+  let first=true;
+  db.collection(`data/users/${uid}`).onSnapshot(snap=>{
+   if(snap.metadata?.fromCache&&!snap.docs.length)return;
+   const remote=new Set(snap.docs.filter(d=>d.data()?.f&&byId[d.id]).map(d=>d.id));
+   if(first&&!snap.metadata?.fromCache){first=false;for(const id of found)if(!remote.has(id)){remote.add(id);db.doc(`data/users/${uid}/${id}`).set({f:1,at:Date.now()}).catch(()=>{})}}
+   found=remote;save();renderAll();$("sync").textContent=" İlerleme hesabına kaydediliyor.";
+  },()=>{});
+ }catch(e){}
+})();
+}
+</script>
+</body>
+</html>
